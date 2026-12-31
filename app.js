@@ -1,5 +1,15 @@
 import { TECH_QUESTIONS } from './questions.js';
 
+
+function shuffleOptions(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 let currentFilter = 'all';
 let pool = [];
 let index = 0;
@@ -46,7 +56,7 @@ function renderQuestion() {
   nextBtn.onclick = () => { index++; renderQuestion(); };
 
   optionsEl.innerHTML = '';
-  q.options.forEach((opt) => {
+  shuffleOptions(q.options).forEach((opt) => {
     const btn = document.createElement('button');
     btn.className = 'opt-btn';
     btn.textContent = opt;
