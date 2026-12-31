@@ -3,60 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小三科技樂園（Technology &amp; IT）</title>
-  <style>
-    :root { --bg:#eef2ff; --card:#fff; --text:#1e1b4b; --muted:#6b7280; --primary:#4f46e5; --border:#c7d2fe; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Microsoft JhengHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
-    .container { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
-    header { text-align:center; margin-bottom:24px; }
-    header h1 { margin:0 0 6px; font-size:1.8rem; color:#4338ca; }
-    header p { margin:0; color:var(--muted); font-size:0.95rem; }
-    .tabs { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:20px; }
-    .tab-btn { border:2px solid var(--border); background:var(--card); padding:8px 16px; border-radius:999px; cursor:pointer; font-size:0.92rem; font-weight:600; }
-    .tab-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; box-shadow:0 4px 16px rgba(79,70,229,0.08); }
-    .meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-size:0.85rem; color:var(--muted); }
-    .badge { padding:3px 10px; border-radius:999px; font-weight:700; font-size:0.8rem; background:#e0e7ff; color:#4338ca; }
-    .prompt { font-size:1.15rem; font-weight:600; margin-bottom:16px; }
-    .options { display:grid; gap:10px; }
-    .opt-btn { text-align:left; padding:12px 16px; border:2px solid #e5e7eb; border-radius:12px; background:#fff; font-size:1rem; cursor:pointer; }
-    .opt-btn:hover:not(:disabled) { border-color:var(--primary); background:#eef2ff; }
-    .opt-btn.correct { border-color:#10b981; background:#ecfdf5; color:#065f46; font-weight:700; }
-    .opt-btn.wrong { border-color:#ef4444; background:#fef2f2; color:#991b1b; }
-    .feedback { margin-top:16px; padding:14px; border-radius:12px; background:#f9fafb; border-left:4px solid var(--primary); display:none; }
-    .feedback.show { display:block; }
-    .actions { margin-top:18px; display:flex; justify-content:space-between; align-items:center; }
-    .next-btn { background:var(--primary); color:#fff; border:none; padding:10px 20px; border-radius:10px; font-size:0.95rem; font-weight:600; cursor:pointer; }
-    .next-btn:disabled { opacity:0.4; cursor:not-allowed; }
-  </style>
+  <title>💻 小三科技樂園 | 編程、硬件與網絡安全互動探險</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><rect x='22' y='32' width='56' height='46' rx='12' fill='%23ffffff'/><circle cx='39' cy='53' r='7' fill='%2306b6d4'/><circle cx='61' cy='53' r='7' fill='%2306b6d4'/><rect x='38' y='66' width='24' height='5' rx='2.5' fill='%237c3aed'/><line x1='50' y1='16' x2='50' y2='32' stroke='%23a3e635' stroke-width='6' stroke-linecap='round'/><circle cx='50' cy='15' r='6' fill='%23a3e635'/></svg>" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>💻 小三科技樂園</h1>
-      <p>緊貼香港教育局《科技教育學習領域課程指引》</p>
-    </header>
-    <div class="tabs">
-      <button class="tab-btn active" data-filter="all">全部題目</button>
-      <button class="tab-btn" data-filter="safety">🛡️ 資訊素養與安全</button>
-      <button class="tab-btn" data-filter="coding">🧩 編程思維</button>
-      <button class="tab-btn" data-filter="tools">⌨️ 數碼工具與日常科技</button>
-    </div>
-    <div class="card">
-      <div class="meta">
-        <span id="q-badge" class="badge">科技</span>
-        <span id="q-progress">第 1 / 9 題 ｜ 得分：0</span>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>💻 小三科技樂園</h1>
+        <p>香港教育局小三科技、編程與資訊素養・邊玩邊學探險島</p>
       </div>
-      <div class="prompt" id="q-prompt">載入中...</div>
-      <div class="options" id="q-options"></div>
-      <div class="feedback" id="q-feedback"></div>
-      <div class="actions">
-        <span id="q-topic" style="font-size:0.85rem;color:#6b7280;"></span>
-        <button class="next-btn" id="next-btn" disabled>下一題 →</button>
+      <div class="hud-group">
+        <div class="stat-pill">⭐ <span id="starCount">0</span></div>
+        <div class="stat-pill">🔥 連對 <span id="streakCount">0</span></div>
+        <div class="stat-pill">🏅 <span id="badgeCount">0</span>/5</div>
+        <button class="toggle-btn" id="sfxToggleBtn">🔊 音效：開</button>
       </div>
     </div>
-  </div>
+  </header>
+
+  <nav class="nav-bar" aria-label="主要功能">
+    <button class="nav-btn active" data-view="map">🗺️ 科技探險地圖</button>
+    <button class="nav-btn" data-view="sandbox">🤖 自由編程沙盒</button>
+    <button class="nav-btn" data-view="badges">🏅 我的徽章牆</button>
+    <button class="nav-btn" data-view="wrong">
+      📕 錯題重溫 <span class="badge-count" id="wrongBadge">0</span>
+    </button>
+  </nav>
+
+  <main class="main-container">
+    <!-- 1. 科技探險地圖 -->
+    <section id="view-map">
+      <div class="map-hero">
+        <h2>🚀 選擇科技島嶼開始創科冒險！</h2>
+        <p>每個關卡結合「動手互動遊戲」＋「圖示科技挑戰」，每關答對 5 題以上即解鎖專屬徽章！</p>
+      </div>
+      <div class="stages-grid" id="stagesGrid"></div>
+    </section>
+
+    <!-- 2. 闖關作答區 -->
+    <section id="view-play" class="hidden">
+      <div class="arena-card" id="arenaCard"></div>
+    </section>
+
+    <!-- 3. 自由編程沙盒 -->
+    <section id="view-sandbox" class="hidden">
+      <div class="sandbox-card">
+        <h3>🤖 機械人積木編程遊樂場</h3>
+        <p style="color:#475569;font-size:0.94rem;">
+          揀一張迷宮地圖，自由拼砌 Scratch 風格指令積木，再按「▶️ 執行程式」睇下機械人點樣一步步去拎星星！
+        </p>
+        <div class="map-selector" id="sandboxMapSelector"></div>
+        <div id="sandboxDesc" style="margin-bottom:14px;font-weight:800;color:#1e40af;font-size:0.95rem;"></div>
+        <div id="sandboxArena"></div>
+      </div>
+    </section>
+
+    <!-- 4. 我的徽章牆 -->
+    <section id="view-badges" class="hidden">
+      <div class="map-hero">
+        <h2>🏅 我的科技成就徽章牆</h2>
+        <p>完成 5 大科技島嶼，收集晒全部 5 個主題徽章成為「小三創科小博士」！</p>
+      </div>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </section>
+  </main>
+
   <script type="module" src="./app.js"></script>
 </body>
 </html>
