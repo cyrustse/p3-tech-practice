@@ -62,6 +62,18 @@ function renderQuestion() {
         btn.classList.add('wrong');
         feedbackEl.textContent = `❌ 再接再厲！正確答案係「${q.answer}」。${q.explanation}`;
       }
+      const speakBtn = document.createElement('button');
+      speakBtn.textContent = ' 🔊 朗讀答案';
+      speakBtn.style.cssText = 'margin-left:8px;padding:4px 10px;border-radius:8px;border:1px solid #4f46e5;background:#fff;color:#4f46e5;cursor:pointer;font-size:0.85rem;font-weight:600;';
+      speakBtn.onclick = () => {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(`${q.answer}。${q.explanation}`);
+        u.lang = 'zh-HK';
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      };
+      feedbackEl.appendChild(speakBtn);
       feedbackEl.classList.add('show');
       progressEl.textContent = `第 ${index + 1} / ${pool.length} 題 ｜ 得分：${score}`;
       nextBtn.disabled = false;
