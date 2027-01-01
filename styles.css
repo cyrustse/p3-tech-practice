@@ -937,3 +937,133 @@ body {
   font-size: 3rem;
   margin-bottom: 8px;
 }
+
+/* Daily 30-Question Challenge Banner */
+.daily-banner-card {
+  background: linear-gradient(135deg, #1d4ed8 0%, #7c3aed 55%, #0891b2 100%);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 22px;
+  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.24);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+}
+
+.daily-banner-left {
+  flex: 1 1 320px;
+}
+
+.daily-banner-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.daily-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.daily-status-pill.checked {
+  background: #16a34a;
+  border-color: #86efac;
+  color: #fff;
+}
+
+.daily-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 900;
+  background: rgba(254, 240, 138, 0.24);
+  border: 1px solid rgba(254, 240, 138, 0.55);
+  color: #fef08a;
+}
+
+.daily-banner-title {
+  font-size: 1.38rem;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+.daily-banner-sub {
+  font-size: 0.92rem;
+  opacity: 0.94;
+}
+
+.daily-banner-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.daily-start-btn {
+  border: none;
+  background: #fff;
+  color: #1d4ed8;
+  padding: 13px 22px;
+  border-radius: 16px;
+  font-size: 1.02rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.daily-start-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.28);
+}
+
+.daily-progress-note {
+  font-size: 0.8rem;
+  opacity: 0.9;
+  font-weight: 700;
+}
+
+.checkin-celebration {
+  margin: 14px auto;
+  max-width: 460px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #dcfce7, #fef9c3);
+  border: 2px solid #86efac;
+  color: #14532d;
+  font-weight: 900;
+  font-size: 1.02rem;
+}
+
+@media (max-width: 640px) {
+  .daily-banner-right {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .daily-start-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .daily-progress-note {
+    text-align: center;
+  }
+}
+
