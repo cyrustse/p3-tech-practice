@@ -96,6 +96,47 @@ body {
   background: rgba(255, 255, 255, 0.3);
 }
 
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+}
+
+.lang-opt {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 900;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.lang-opt:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.lang-opt.active {
+  background: #ffffff;
+  color: var(--primary-dark);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+}
+
+.lang-sep {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.78rem;
+  font-weight: 700;
+  user-select: none;
+}
+
 /* Main Navigation */
 .nav-bar {
   max-width: 1040px;

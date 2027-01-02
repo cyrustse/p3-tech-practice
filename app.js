@@ -2,15 +2,16 @@ import {
   playSfx,
   setSfxEnabled,
   isSfxEnabled,
-  speakCantonese
+  speakText
 } from './audio-engine.js';
 import {
-  STAGES,
-  CHALLENGES,
-  SANDBOX_MAPS,
+  getStages,
+  getSandboxMaps,
+  getChallenges,
   simulateMaze
 } from './stages-data.js';
-import { DAILY_BANK } from './daily-bank.js';
+import { getDailyBank } from './daily-bank-en.js';
+import { getLang, setLang, t } from './i18n.js';
 
 const STORAGE = {
   stars: 'p3_tech_stars',
@@ -23,13 +24,14 @@ const STORAGE = {
 };
 
 const DAILY_COUNT = 30;
-const ALL_QUESTIONS = [...CHALLENGES, ...DAILY_BANK];
 
-const CMD_META = {
-  forward: { label: '⬆️ 前進', cls: 'cmd-forward' },
-  left: { label: '⬅️ 左轉', cls: 'cmd-left' },
-  right: { label: '➡️ 右轉', cls: 'cmd-right' }
-};
+function getCmdMeta() {
+  return {
+    forward: { label: t('cmdForward'), cls: 'cmd-forward' },
+    left: { label: t('cmdLeft'), cls: 'cmd-left' },
+    right: { label: t('cmdRight'), cls: 'cmd-right' }
+  };
+}
 
 const DIR_ARROW = {
   N: '⬆️',
@@ -37,6 +39,19 @@ const DIR_ARROW = {
   S: '⬇️',
   W: '⬅️'
 };
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getAllQuestions(lang = getLang()) {
+  return [...getChallenges(lang), ...getDailyBank(lang)];
+}
 
 const state = {
   view: 'map',
@@ -48,13 +63,17 @@ const state = {
   wrongIds: JSON.parse(localStorage.getItem(STORAGE.wrongIds) || '[]'),
   dailyDates: JSON.parse(localStorage.getItem(STORAGE.dailyDates) || '[]'),
   seenIds: JSON.parse(localStorage.getItem(STORAGE.seenIds) || '[]'),
+  activeStageId: null,
   activeStage: null,
   list: [],
   idx: 0,
   answered: false,
   sessionCorrect: 0,
+  lastNewBadgeId: null,
+  lastIsNewCheckIn: false,
   // per-challenge interactive states
   selectedChoice: null,
+  currentOptions: [],
   stepOrderInput: [],
   sortSelectedItem: null,
   sortPlacements: {},
@@ -63,11 +82,30 @@ const state = {
 };
 
 const el = {
+  brandTitle: document.getElementById('brandTitle'),
+  brandSub: document.getElementById('brandSub'),
+  starPill: document.getElementById('starPill'),
+  streakPill: document.getElementById('streakPill'),
+  streakLabel: document.getElementById('streakLabel'),
+  badgePill: document.getElementById('badgePill'),
   starCount: document.getElementById('starCount'),
   streakCount: document.getElementById('streakCount'),
   badgeCount: document.getElementById('badgeCount'),
   wrongBadge: document.getElementById('wrongBadge'),
   sfxToggleBtn: document.getElementById('sfxToggleBtn'),
+  langToggle: document.getElementById('langToggle'),
+  mainNav: document.getElementById('mainNav'),
+  navMapBtn: document.getElementById('navMapBtn'),
+  navDailyBtn: document.getElementById('navDailyBtn'),
+  navSandboxBtn: document.getElementById('navSandboxBtn'),
+  navBadgesBtn: document.getElementById('navBadgesBtn'),
+  navWrongText: document.getElementById('navWrongText'),
+  mapHeroTitle: document.getElementById('mapHeroTitle'),
+  mapHeroDesc: document.getElementById('mapHeroDesc'),
+  sandboxTitle: document.getElementById('sandboxTitle'),
+  sandboxSub: document.getElementById('sandboxSub'),
+  badgesHeroTitle: document.getElementById('badgesHeroTitle'),
+  badgesHeroDesc: document.getElementById('badgesHeroDesc'),
   viewMap: document.getElementById('view-map'),
   viewPlay: document.getElementById('view-play'),
   viewSandbox: document.getElementById('view-sandbox'),
@@ -127,6 +165,75 @@ function renderHUD() {
   el.wrongBadge.textContent = state.wrongIds.length;
 }
 
+function applyStaticTranslations() {
+  const lang = getLang();
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-HK';
+  document.title = t('pageTitle');
+
+  if (el.brandTitle) el.brandTitle.textContent = t('brandTitle');
+  if (el.brandSub) el.brandSub.textContent = t('brandSub');
+  if (el.starPill) el.starPill.title = t('starTitle');
+  if (el.streakPill) el.streakPill.title = t('streakTitle');
+  if (el.streakLabel) el.streakLabel.textContent = t('streakLabel');
+  if (el.badgePill) el.badgePill.title = t('badgeTitle');
+  if (el.sfxToggleBtn) {
+    el.sfxToggleBtn.textContent = isSfxEnabled() ? t('sfxOn') : t('sfxOff');
+  }
+  if (el.langToggle) {
+    el.langToggle.querySelectorAll('.lang-opt').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+      btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
+    });
+  }
+  if (el.mainNav) el.mainNav.setAttribute('aria-label', t('navAria'));
+  if (el.navMapBtn) el.navMapBtn.textContent = t('navMap');
+  if (el.navDailyBtn) el.navDailyBtn.textContent = t('navDaily');
+  if (el.navSandboxBtn) el.navSandboxBtn.textContent = t('navSandbox');
+  if (el.navBadgesBtn) el.navBadgesBtn.textContent = t('navBadges');
+  if (el.navWrongText) el.navWrongText.textContent = t('navWrong');
+
+  if (el.mapHeroTitle) el.mapHeroTitle.textContent = t('mapHeroTitle');
+  if (el.mapHeroDesc) el.mapHeroDesc.textContent = t('mapHeroDesc');
+  if (el.sandboxTitle) el.sandboxTitle.textContent = t('sandboxTitle');
+  if (el.sandboxSub) el.sandboxSub.textContent = t('sandboxSub');
+  if (el.badgesHeroTitle) el.badgesHeroTitle.textContent = t('badgesHeroTitle');
+  if (el.badgesHeroDesc) el.badgesHeroDesc.textContent = t('badgesHeroDesc');
+}
+
+function handleLanguageChange(nextLang) {
+  if (nextLang === getLang()) return;
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  setLang(nextLang);
+  applyStaticTranslations();
+
+  // Re-resolve active session data in the newly selected language
+  const allById = new Map(getAllQuestions(nextLang).map((q) => [q.id, q]));
+  if (state.activeStageId) {
+    state.activeStage = getStages(nextLang).find((s) => s.id === state.activeStageId) || null;
+  }
+  if (state.list.length > 0) {
+    state.list = state.list.map((q) => allById.get(q.id) || q);
+  }
+
+  if (state.view === 'map') {
+    renderMap();
+  } else if (state.view === 'badges') {
+    renderBadges();
+  } else if (state.view === 'sandbox') {
+    renderSandbox();
+  } else if (state.view === 'play' || state.view === 'wrong') {
+    if (state.mode === 'wrong' && state.list.length === 0) {
+      renderWrongEmpty();
+    } else if (state.idx >= state.list.length) {
+      renderStageComplete(true);
+    } else {
+      renderChallenge();
+    }
+  }
+}
+
 function switchView(view) {
   clearActiveTimers();
   state.view = view;
@@ -148,30 +255,29 @@ function switchView(view) {
 
 function renderDailyBanner() {
   if (!el.dailyBannerMount) return;
+  const dailyBank = getDailyBank();
   const today = getTodayKey();
   const checkedInToday = state.dailyDates.includes(today);
   const totalDays = state.dailyDates.length;
-  const seenCount = Math.min(state.seenIds.length, DAILY_BANK.length);
+  const seenCount = Math.min(state.seenIds.length, dailyBank.length);
 
   el.dailyBannerMount.innerHTML = `
     <div class="daily-banner-card">
       <div class="daily-banner-left">
         <div class="daily-banner-pills">
           <span class="daily-status-pill ${checkedInToday ? 'checked' : ''}">
-            ${checkedInToday ? '✅ 今日已打卡' : '📅 今日未打卡'}
+            ${checkedInToday ? t('dailyDone') : t('dailyPending')}
           </span>
-          <span class="daily-streak-pill">🔥 累積打卡 ${totalDays} 天</span>
+          <span class="daily-streak-pill">${t('dailyStreak', totalDays)}</span>
         </div>
-        <div class="daily-banner-title">📅 每日 30 題科技挑戰</div>
-        <div class="daily-banner-sub">
-          150 題香港小三科技題庫（智能優先錯題＋未做新題，連續 5 日不重複！）
-        </div>
+        <div class="daily-banner-title">${t('dailyBannerTitle')}</div>
+        <div class="daily-banner-sub">${t('dailyBannerDesc')}</div>
       </div>
       <div class="daily-banner-right">
         <button class="daily-start-btn" id="startDailyBannerBtn">
-          ${checkedInToday ? '🔄 再挑戰今日 30 題' : '📅 開始今日 30 題挑戰'}
+          ${checkedInToday ? t('dailyCtaAgain') : t('dailyCtaStart')}
         </button>
-        <div class="daily-progress-note">題庫進度：${seenCount} / ${DAILY_BANK.length} 題</div>
+        <div class="daily-progress-note">${t('dailyProgressNote', seenCount, dailyBank.length)}</div>
       </div>
     </div>
   `;
@@ -183,10 +289,12 @@ function renderDailyBanner() {
 
 function renderMap() {
   renderDailyBanner();
+  const stages = getStages();
+  const challenges = getChallenges();
 
-  el.stagesGrid.innerHTML = STAGES.map((st) => {
+  el.stagesGrid.innerHTML = stages.map((st) => {
     const best = state.stageScores[st.id] || 0;
-    const total = CHALLENGES.filter((c) => c.stageId === st.id).length;
+    const total = challenges.filter((c) => c.stageId === st.id).length;
     const starsEarned = best >= total ? 3 : best >= 5 ? 2 : best >= 3 ? 1 : 0;
     const starStr = '⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
     const hasBadge = state.badges.includes(st.id);
@@ -196,14 +304,14 @@ function renderMap() {
         <div class="stage-top">
           <div class="stage-icon">${st.icon}</div>
           <div>
-            <div class="stage-num" style="color:${st.color}">第 ${st.num} 島 ${hasBadge ? '・🏅已獲徽章' : ''}</div>
-            <div class="stage-title">${st.title}</div>
-            <div class="stage-sub">${st.subtitle}</div>
+            <div class="stage-num" style="color:${st.color}">${t('stageNum', st.num, hasBadge)}</div>
+            <div class="stage-title">${escapeHtml(st.title)}</div>
+            <div class="stage-sub">${escapeHtml(st.subtitle)}</div>
           </div>
         </div>
         <div class="stage-footer">
-          <div class="stage-stars" title="最高紀錄 ${best}/${total}">${starStr}</div>
-          <span class="play-pill">開始闖關 →</span>
+          <div class="stage-stars" title="${escapeHtml(t('stageBestTitle', best, total))}">${starStr}</div>
+          <span class="play-pill">${t('stageStartBtn')}</span>
         </div>
       </div>
     `;
@@ -215,14 +323,15 @@ function renderMap() {
 }
 
 function renderBadges() {
-  el.badgesGrid.innerHTML = STAGES.map((st) => {
+  const stages = getStages();
+  el.badgesGrid.innerHTML = stages.map((st) => {
     const unlocked = state.badges.includes(st.id);
     return `
       <div class="badge-card ${unlocked ? '' : 'locked'}">
         <div class="badge-emoji">${st.icon}</div>
-        <div style="font-weight:900;font-size:1.05rem;">${st.badgeName}</div>
+        <div style="font-weight:900;font-size:1.05rem;">${escapeHtml(st.badgeName)}</div>
         <div style="font-size:0.84rem;color:#64748b;margin-top:4px;">
-          ${unlocked ? '✅ 已解鎖！好犀利！' : `於「${st.title}」答對 5 題解鎖`}
+          ${unlocked ? t('badgeUnlocked') : escapeHtml(t('badgeLocked', st.title))}
         </div>
       </div>
     `;
@@ -232,10 +341,12 @@ function renderBadges() {
 function startStage(stageId) {
   clearActiveTimers();
   state.mode = 'stage';
-  state.activeStage = STAGES.find((s) => s.id === stageId);
-  state.list = CHALLENGES.filter((c) => c.stageId === stageId);
+  state.activeStageId = stageId;
+  state.activeStage = getStages().find((s) => s.id === stageId);
+  state.list = getChallenges().filter((c) => c.stageId === stageId);
   state.idx = 0;
   state.sessionCorrect = 0;
+  state.lastNewBadgeId = null;
   state.view = 'play';
   el.viewMap.classList.add('hidden');
   el.viewSandbox.classList.add('hidden');
@@ -245,11 +356,12 @@ function startStage(stageId) {
 }
 
 function drawDailyQuestions() {
+  const dailyBank = getDailyBank();
   const wrongSet = new Set(state.wrongIds);
   const seenSet = new Set(state.seenIds);
 
   // 1. Prioritize wrong questions from DAILY_BANK
-  const wrongPool = shuffleArray(DAILY_BANK.filter((q) => wrongSet.has(q.id)));
+  const wrongPool = shuffleArray(dailyBank.filter((q) => wrongSet.has(q.id)));
   const picked = [];
   const pickedIds = new Set();
 
@@ -262,7 +374,7 @@ function drawDailyQuestions() {
   // 2. Next prioritize unseen questions from DAILY_BANK
   if (picked.length < DAILY_COUNT) {
     const unseenPool = shuffleArray(
-      DAILY_BANK.filter((q) => !pickedIds.has(q.id) && !seenSet.has(q.id))
+      dailyBank.filter((q) => !pickedIds.has(q.id) && !seenSet.has(q.id))
     );
     for (const q of unseenPool) {
       if (picked.length >= DAILY_COUNT) break;
@@ -274,7 +386,7 @@ function drawDailyQuestions() {
   // 3. If fewer than 30 remain (all 150 seen), reset seenIds cycle and fill remainder
   if (picked.length < DAILY_COUNT) {
     state.seenIds = [];
-    const restPool = shuffleArray(DAILY_BANK.filter((q) => !pickedIds.has(q.id)));
+    const restPool = shuffleArray(dailyBank.filter((q) => !pickedIds.has(q.id)));
     for (const q of restPool) {
       if (picked.length >= DAILY_COUNT) break;
       picked.push(q);
@@ -289,10 +401,12 @@ function drawDailyQuestions() {
 function startDailyChallenge() {
   clearActiveTimers();
   state.mode = 'daily';
+  state.activeStageId = null;
   state.activeStage = null;
   state.list = drawDailyQuestions();
   state.idx = 0;
   state.sessionCorrect = 0;
+  state.lastIsNewCheckIn = false;
   state.view = 'play';
   el.viewMap.classList.add('hidden');
   el.viewSandbox.classList.add('hidden');
@@ -301,11 +415,24 @@ function startDailyChallenge() {
   renderChallenge();
 }
 
+function renderWrongEmpty() {
+  el.arenaCard.innerHTML = `
+    <div style="text-align:center;padding:30px 10px;">
+      <div style="font-size:3.2rem">🎉</div>
+      <h2 style="margin:10px 0">${t('wrongEmptyTitle')}</h2>
+      <p style="color:#475569;margin-bottom:18px;">${t('wrongEmptyDesc')}</p>
+      <button class="btn-primary" id="emptyBackBtn">${t('wrongEmptyBack')}</button>
+    </div>
+  `;
+  document.getElementById('emptyBackBtn').addEventListener('click', () => switchView('map'));
+}
+
 function startWrongReview() {
   clearActiveTimers();
   state.mode = 'wrong';
+  state.activeStageId = null;
   state.activeStage = null;
-  state.list = ALL_QUESTIONS.filter((c) => state.wrongIds.includes(c.id));
+  state.list = getAllQuestions().filter((c) => state.wrongIds.includes(c.id));
   state.idx = 0;
   state.sessionCorrect = 0;
   el.viewMap.classList.add('hidden');
@@ -314,15 +441,7 @@ function startWrongReview() {
   el.viewPlay.classList.remove('hidden');
 
   if (state.list.length === 0) {
-    el.arenaCard.innerHTML = `
-      <div style="text-align:center;padding:30px 10px;">
-        <div style="font-size:3.2rem">🎉</div>
-        <h2 style="margin:10px 0">錯題本暫時清空！</h2>
-        <p style="color:#475569;margin-bottom:18px;">表現非常好，快去科技島嶼或每日 30 題繼續冒險啦！</p>
-        <button class="btn-primary" id="emptyBackBtn">返回科技探險地圖</button>
-      </div>
-    `;
-    document.getElementById('emptyBackBtn').addEventListener('click', () => switchView('map'));
+    renderWrongEmpty();
     return;
   }
   renderChallenge();
@@ -337,6 +456,7 @@ function mountRobotMaze(container, maze, options = {}) {
     isSandbox = false
   } = options;
 
+  const cmdMeta = getCmdMeta();
   let commands = [];
   let robot = { ...maze.start };
   let isRunning = false;
@@ -351,31 +471,31 @@ function mountRobotMaze(container, maze, options = {}) {
       <div class="maze-board-wrap">
         <div class="maze-grid" data-role="grid"></div>
         <div class="maze-legend">
-          <span>🤖 機械人</span>
-          <span>⭐ 目標星星</span>
-          <span>🧱 磚牆</span>
+          <span>${t('mazeLegendRobot')}</span>
+          <span>${t('mazeLegendGoal')}</span>
+          <span>${t('mazeLegendWall')}</span>
         </div>
       </div>
       <div class="coding-panel">
-        <div style="font-weight:900;font-size:0.95rem;color:#1e3a8a;">🧩 指令積木（點擊加入程式）：</div>
+        <div style="font-weight:900;font-size:0.95rem;color:#1e3a8a;">${t('mazePaletteTitle')}</div>
         <div class="block-palette">
-          <button class="code-block-btn cmd-forward" data-cmd="forward">⬆️ 前進</button>
-          <button class="code-block-btn cmd-left" data-cmd="left">⬅️ 左轉</button>
-          <button class="code-block-btn cmd-right" data-cmd="right">➡️ 右轉</button>
+          <button class="code-block-btn cmd-forward" data-cmd="forward">${cmdMeta.forward.label}</button>
+          <button class="code-block-btn cmd-left" data-cmd="left">${cmdMeta.left.label}</button>
+          <button class="code-block-btn cmd-right" data-cmd="right">${cmdMeta.right.label}</button>
         </div>
         <div class="program-zone">
           <div class="program-zone-title">
-            <span>📜 我的程式積木（點擊積木可移除）</span>
-            <span data-role="count">0 / 16 塊</span>
+            <span>${t('mazeProgramTitle')}</span>
+            <span data-role="count">${t('mazeBlockCount', 0, 16)}</span>
           </div>
           <div class="program-blocks" data-role="blocks"></div>
         </div>
         <div class="maze-controls">
-          <button class="btn-run" data-role="run">▶️ 執行程式</button>
-          <button class="btn-secondary" data-role="undo">↩️ 刪最後</button>
-          <button class="btn-secondary" data-role="clear">🧹 清空</button>
-          ${isSandbox ? '<button class="btn-secondary" data-role="resetPos">🔄 重置位置</button>' : ''}
-          ${!isSandbox && onGiveUp ? '<button class="btn-secondary" data-role="giveup">💡 看參考程式</button>' : ''}
+          <button class="btn-run" data-role="run">${t('mazeRunBtn')}</button>
+          <button class="btn-secondary" data-role="undo">${t('mazeUndoBtn')}</button>
+          <button class="btn-secondary" data-role="clear">${t('mazeClearBtn')}</button>
+          ${isSandbox ? `<button class="btn-secondary" data-role="resetPos">${t('mazeResetPosBtn')}</button>` : ''}
+          ${!isSandbox && onGiveUp ? `<button class="btn-secondary" data-role="giveup">${t('mazeGiveUpBtn')}</button>` : ''}
         </div>
         <div class="maze-status-msg hidden" data-role="status"></div>
       </div>
@@ -405,6 +525,7 @@ function mountRobotMaze(container, maze, options = {}) {
 
   function drawGrid() {
     const cells = [];
+    const dirTitle = escapeHtml(t('mazeDirTitle'));
     for (let r = 0; r < maze.rows; r++) {
       for (let c = 0; c < maze.cols; c++) {
         const key = `${r},${c}`;
@@ -425,7 +546,7 @@ function mountRobotMaze(container, maze, options = {}) {
         if (isRobot) {
           inner = `
             <span class="robot-sprite">${isGoal ? '🤖⭐' : '🤖'}</span>
-            <span class="robot-dir-badge" title="面向方向">${DIR_ARROW[robot.dir]}</span>
+            <span class="robot-dir-badge" title="${dirTitle}">${DIR_ARROW[robot.dir]}</span>
           `;
         } else if (isWall) {
           inner = '🧱';
@@ -440,15 +561,16 @@ function mountRobotMaze(container, maze, options = {}) {
   }
 
   function drawBlocks() {
-    countEl.textContent = `${commands.length} / 16 塊`;
+    countEl.textContent = t('mazeBlockCount', commands.length, 16);
     if (commands.length === 0) {
-      blocksEl.innerHTML = '<span style="color:#94a3b8;font-size:0.86rem;font-weight:700;">按上面彩色積木，一步步組合機械人程式！</span>';
+      blocksEl.innerHTML = `<span style="color:#94a3b8;font-size:0.86rem;font-weight:700;">${escapeHtml(t('mazeEmptyBlocks'))}</span>`;
       return;
     }
+    const removeTitle = escapeHtml(t('mazeRemoveTitle'));
     blocksEl.innerHTML = commands.map((cmd, idx) => {
-      const m = CMD_META[cmd];
+      const m = cmdMeta[cmd];
       const runningCls = idx === activeCmdIdx ? 'running' : '';
-      return `<button class="prog-chip ${m.cls} ${runningCls}" data-idx="${idx}" title="點擊移除">${idx + 1}. ${m.label}</button>`;
+      return `<button class="prog-chip ${m.cls} ${runningCls}" data-idx="${idx}" title="${removeTitle}">${idx + 1}. ${m.label}</button>`;
     }).join('');
 
     blocksEl.querySelectorAll('.prog-chip').forEach((chip) => {
@@ -470,7 +592,7 @@ function mountRobotMaze(container, maze, options = {}) {
     btn.addEventListener('click', () => {
       if (isRunning || isLocked) return;
       if (commands.length >= 16) {
-        showStatus('積木區已經滿喇（最多 16 塊），試下精簡程式！', 'err');
+        showStatus(t('mazeFullErr'), 'err');
         return;
       }
       commands.push(btn.dataset.cmd);
@@ -528,7 +650,7 @@ function mountRobotMaze(container, maze, options = {}) {
   runBtn.addEventListener('click', () => {
     if (isRunning || isLocked) return;
     if (commands.length === 0) {
-      showStatus('請先點擊上面嘅積木加入程式，再按「▶️ 執行程式」！', 'err');
+      showStatus(t('mazeEmptyErr'), 'err');
       return;
     }
 
@@ -540,7 +662,7 @@ function mountRobotMaze(container, maze, options = {}) {
     activeCmdIdx = -1;
     drawGrid();
     drawBlocks();
-    showStatus('⚡ 機械人執行程式中...', 'info');
+    showStatus(t('mazeRunningMsg'), 'info');
 
     const result = simulateMaze(maze, commands);
     const steps = result.frames.slice(1); // skip initial start frame
@@ -571,7 +693,7 @@ function mountRobotMaze(container, maze, options = {}) {
             drawBlocks();
 
             if (result.reached) {
-              showStatus('🎉 成功到達星星！機械人任務完成！', 'ok');
+              showStatus(t('mazeWinMsg'), 'ok');
               if (isSandbox) {
                 runBtn.disabled = false;
               } else {
@@ -581,14 +703,10 @@ function mountRobotMaze(container, maze, options = {}) {
             } else {
               runBtn.disabled = false;
               if (result.reason === 'wall' || result.reason === 'bounds') {
-                const msg = hint
-                  ? `💥 哎呀！機械人撞到障礙／邊界喇！貼士：${hint}`
-                  : '💥 哎呀！機械人撞到牆壁或走出迷宮喇！試下調整積木再執行！';
+                const msg = hint ? t('mazeWallHint', hint) : t('mazeWallDefault');
                 showStatus(msg, 'err');
               } else {
-                const msg = hint
-                  ? `🤖 機械人仲未到達星星！貼士：${hint}`
-                  : '🤖 機械人停低咗，仲差少少先到星星！試下加多幾塊積木！';
+                const msg = hint ? t('mazeIncompleteHint', hint) : t('mazeIncompleteDefault');
                 showStatus(msg, 'err');
               }
             }
@@ -606,6 +724,7 @@ function mountRobotMaze(container, maze, options = {}) {
 function resetPerChallengeState() {
   state.answered = false;
   state.selectedChoice = null;
+  state.currentOptions = [];
   state.stepOrderInput = [];
   state.sortSelectedItem = null;
   state.sortPlacements = {};
@@ -639,10 +758,10 @@ function finalizeChallenge(c, isCorrect, extraMsg = '') {
   fb.classList.add(isCorrect ? 'ok' : 'no');
   fb.innerHTML = `
     <div style="font-size:1.1rem;margin-bottom:6px;">
-      ${isCorrect ? '🎉 太犀利喇！答啱咗，加 1 粒星！' : '💡 差少少呀！唔緊要，睇下小貼士再加油！'}
+      ${isCorrect ? t('feedbackCorrect') : t('feedbackWrong')}
     </div>
-    ${extraMsg ? `<div style="margin-bottom:6px;font-weight:900;">${extraMsg}</div>` : ''}
-    <div>${c.explanation}</div>
+    ${extraMsg ? `<div style="margin-bottom:6px;font-weight:900;">${escapeHtml(extraMsg)}</div>` : ''}
+    <div>${escapeHtml(c.explanation)}</div>
   `;
 
   const submitBtn = document.getElementById('submitBtn');
@@ -653,7 +772,7 @@ function finalizeChallenge(c, isCorrect, extraMsg = '') {
 function renderChallenge() {
   clearActiveTimers();
   if (state.idx >= state.list.length) {
-    renderStageComplete();
+    renderStageComplete(false);
     return;
   }
 
@@ -663,10 +782,10 @@ function renderChallenge() {
   const pct = Math.round((state.idx / total) * 100);
   const stageLabel =
     state.mode === 'daily'
-      ? '📅 每日 30 題挑戰'
+      ? t('stageLabelDaily')
       : state.activeStage
         ? `${state.activeStage.icon} ${state.activeStage.title}`
-        : '📕 錯題重溫';
+        : t('stageLabelWrong');
 
   let interactiveHtml = '';
   let showSubmitBtn = true;
@@ -674,15 +793,16 @@ function renderChallenge() {
   if (c.type === 'choice') {
     const letters = ['A', 'B', 'C', 'D'];
     const shuffledOptions = shuffleArray(c.options);
+    state.currentOptions = shuffledOptions;
     interactiveHtml = `
       ${c.svg ? `<div class="svg-wrap">${c.svg()}</div>` : ''}
       <div class="options-grid">
         ${shuffledOptions
           .map(
             (opt, i) => `
-          <button class="opt-btn" data-val="${opt}">
+          <button class="opt-btn" data-idx="${i}">
             <span class="opt-letter">${letters[i]}</span>
-            <span>${opt}</span>
+            <span>${escapeHtml(opt)}</span>
           </button>
         `
           )
@@ -696,36 +816,36 @@ function renderChallenge() {
     const orderedCards = c.displayOrder.map((id) => c.steps.find((s) => s.id === id));
     interactiveHtml = `
       <p style="font-size:0.9rem;color:#475569;text-align:center;margin-bottom:10px;">
-        玩法：按「第 1 步 → 第 4 步」順序點擊下面嘅步驟卡！
+        ${escapeHtml(t('stepOrderHint'))}
       </p>
       <div class="order-slots" id="orderSlots">
         ${c.steps.map((_, i) => `
           <div class="order-slot" id="order-slot-${i}">
             <span class="order-num">${i + 1}</span>
-            <span class="order-slot-text">等待選擇...</span>
+            <span class="order-slot-text">${escapeHtml(t('stepOrderWait'))}</span>
           </div>
         `).join('')}
       </div>
       <div class="order-pool" id="orderPool">
         ${orderedCards.map((st) => `
-          <button class="step-card-btn" data-step-id="${st.id}">${st.label}</button>
+          <button class="step-card-btn" data-step-id="${st.id}">${escapeHtml(st.label)}</button>
         `).join('')}
       </div>
       <div style="text-align:center;margin-bottom:14px;">
-        <button class="btn-secondary" id="resetOrderBtn">🔄 重新排序</button>
+        <button class="btn-secondary" id="resetOrderBtn">${t('stepOrderReset')}</button>
       </div>
     `;
   } else if (c.type === 'sort_bins') {
     interactiveHtml = `
       <p style="font-size:0.9rem;color:#475569;text-align:center;margin-bottom:10px;">
-        玩法：先撳上面一個項目，再撳下面要放入嘅分類箱！
+        ${escapeHtml(t('sortBinsHint'))}
       </p>
       <div class="sort-items" id="sortItems">
         ${c.items
           .map(
             (it) => `
           <button class="sort-chip" data-item="${it.id}">
-            <span>${it.emoji}</span><span>${it.label}</span>
+            <span>${it.emoji}</span><span>${escapeHtml(it.label)}</span>
           </button>
         `
           )
@@ -736,7 +856,7 @@ function renderChallenge() {
           .map(
             (b) => `
           <div class="bin-box" data-bin="${b.id}">
-            <div class="bin-title">${b.label}</div>
+            <div class="bin-title">${escapeHtml(b.label)}</div>
             <div class="bin-contents" id="bin-content-${b.id}"></div>
           </div>
         `
@@ -744,42 +864,46 @@ function renderChallenge() {
           .join('')}
       </div>
       <div style="text-align:center;margin-bottom:14px;">
-        <button class="btn-secondary" id="resetSortBtn">🔄 重新分類</button>
+        <button class="btn-secondary" id="resetSortBtn">${t('sortBinsReset')}</button>
       </div>
     `;
   }
 
-  const unitLabel = state.mode === 'stage' ? '關' : '題';
+  const counterText =
+    state.mode === 'stage'
+      ? t('levelCounterStage', state.idx + 1, total)
+      : t('levelCounterQuestion', state.idx + 1, total);
+
   const nextLabel =
     state.idx + 1 < total
       ? state.mode === 'stage'
-        ? '下一關 →'
-        : '下一題 →'
+        ? t('nextLevelBtn')
+        : t('nextQuestionBtn')
       : state.mode === 'daily'
-        ? '完成打卡查看成績 🏆'
+        ? t('finishDailyBtn')
         : state.mode === 'stage'
-          ? '查看過關獎勵 🏆'
-          : '完成重溫 🏆';
+          ? t('finishStageBtn')
+          : t('finishWrongBtn');
 
   el.arenaCard.innerHTML = `
     <div class="arena-top">
-      <button class="back-btn" id="backMapBtn">← 返回地圖</button>
-      <span style="font-weight:900;color:#1d4ed8">${stageLabel} ・ ${c.topic}</span>
-      <span style="font-weight:800;color:#475569">第 ${state.idx + 1} / ${total} ${unitLabel}</span>
+      <button class="back-btn" id="backMapBtn">${t('backToMap')}</button>
+      <span style="font-weight:900;color:#1d4ed8">${escapeHtml(stageLabel)} ・ ${escapeHtml(c.topic)}</span>
+      <span style="font-weight:800;color:#475569">${escapeHtml(counterText)}</span>
     </div>
     <div class="progress-track">
       <div class="progress-fill" style="width:${pct}%"></div>
     </div>
 
     <div class="prompt-row">
-      <div class="prompt-text">${c.prompt}</div>
-      <button class="tts-btn" id="ttsPromptBtn">🔊 讀題</button>
+      <div class="prompt-text">${escapeHtml(c.prompt)}</div>
+      <button class="tts-btn" id="ttsPromptBtn" title="${escapeHtml(t('ttsTitle'))}">${t('ttsBtn')}</button>
     </div>
 
     ${interactiveHtml}
 
     <div class="action-row">
-      ${showSubmitBtn ? '<button class="btn-primary" id="submitBtn">檢查答案 ✨</button>' : ''}
+      ${showSubmitBtn ? `<button class="btn-primary" id="submitBtn">${t('checkAnswerBtn')}</button>` : ''}
       <button class="btn-primary hidden" id="nextBtn">${nextLabel}</button>
     </div>
 
@@ -787,7 +911,7 @@ function renderChallenge() {
   `;
 
   document.getElementById('backMapBtn').addEventListener('click', () => switchView('map'));
-  document.getElementById('ttsPromptBtn').addEventListener('click', () => speakCantonese(c.prompt));
+  document.getElementById('ttsPromptBtn').addEventListener('click', () => speakText(c.prompt));
   if (showSubmitBtn) {
     document.getElementById('submitBtn').addEventListener('click', () => handleSubmit(c));
   }
@@ -804,7 +928,8 @@ function bindChallengeEvents(c) {
     document.querySelectorAll('.opt-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (state.answered) return;
-        state.selectedChoice = btn.dataset.val;
+        const optIdx = Number(btn.dataset.idx);
+        state.selectedChoice = state.currentOptions[optIdx];
         document.querySelectorAll('.opt-btn').forEach((b) => b.classList.remove('selected'));
         btn.classList.add('selected');
         playSfx('snap');
@@ -817,8 +942,9 @@ function bindChallengeEvents(c) {
       isSandbox: false,
       onWin: () => finalizeChallenge(c, true),
       onGiveUp: () => {
-        const refText = c.sampleSolution.map((cmd) => CMD_META[cmd].label).join(' → ');
-        finalizeChallenge(c, false, `參考程式：${refText}`);
+        const cmdMeta = getCmdMeta();
+        const refText = c.sampleSolution.map((cmd) => cmdMeta[cmd].label).join(' → ');
+        finalizeChallenge(c, false, t('mazeRefSolution', refText));
       }
     });
   } else if (c.type === 'step_order') {
@@ -832,7 +958,7 @@ function bindChallengeEvents(c) {
           textSpan.textContent = stepObj.label;
           slot.classList.add('filled');
         } else {
-          textSpan.textContent = '等待選擇...';
+          textSpan.textContent = t('stepOrderWait');
           slot.classList.remove('filled');
         }
       });
@@ -864,7 +990,9 @@ function bindChallengeEvents(c) {
       c.bins.forEach((b) => {
         const box = document.getElementById(`bin-content-${b.id}`);
         const placed = c.items.filter((it) => state.sortPlacements[it.id] === b.id);
-        box.innerHTML = placed.map((it) => `<span class="bin-pill">${it.emoji} ${it.label}</span>`).join('');
+        box.innerHTML = placed
+          .map((it) => `<span class="bin-pill">${it.emoji} ${escapeHtml(it.label)}</span>`)
+          .join('');
       });
       document.querySelectorAll('.sort-chip').forEach((ch) => {
         const id = ch.dataset.item;
@@ -906,21 +1034,22 @@ function handleSubmit(c) {
   let isCorrect = false;
 
   if (c.type === 'choice') {
-    if (!state.selectedChoice) return alert('請先揀一個答案呀！');
+    if (!state.selectedChoice) return alert(t('alertPickOption'));
     isCorrect = state.selectedChoice === c.answer;
     document.querySelectorAll('.opt-btn').forEach((btn) => {
+      const val = state.currentOptions[Number(btn.dataset.idx)];
       btn.disabled = true;
-      if (btn.dataset.val === c.answer) btn.classList.add('correct');
-      else if (btn.dataset.val === state.selectedChoice && !isCorrect) btn.classList.add('wrong');
+      if (val === c.answer) btn.classList.add('correct');
+      else if (val === state.selectedChoice && !isCorrect) btn.classList.add('wrong');
     });
   } else if (c.type === 'step_order') {
     if (state.stepOrderInput.length < c.correctOrder.length) {
-      return alert('請將全部 4 個步驟都按順序排好先！');
+      return alert(t('alertStepOrderAll', c.correctOrder.length));
     }
     isCorrect = c.correctOrder.every((id, i) => state.stepOrderInput[i] === id);
   } else if (c.type === 'sort_bins') {
     if (Object.keys(state.sortPlacements).length < c.items.length) {
-      return alert(`請將全部 ${c.items.length} 個項目都分類放入分類箱先！`);
+      return alert(t('alertSortAll', c.items.length));
     }
     isCorrect = c.items.every((it) => state.sortPlacements[it.id] === it.bin);
   }
@@ -928,48 +1057,52 @@ function handleSubmit(c) {
   finalizeChallenge(c, isCorrect);
 }
 
-function renderStageComplete() {
+function renderStageComplete(isRerender = false) {
   const total = state.list.length;
   const ok = state.sessionCorrect;
   const pct = total > 0 ? Math.round((ok / total) * 100) : 0;
+  const dailyBank = getDailyBank();
   let newBadgeMsg = '';
 
   if (state.mode === 'daily') {
-    const today = getTodayKey();
-    const isNewCheckIn = !state.dailyDates.includes(today);
-    if (isNewCheckIn) {
-      state.dailyDates.push(today);
+    if (!isRerender) {
+      const today = getTodayKey();
+      const isNewCheckIn = !state.dailyDates.includes(today);
+      state.lastIsNewCheckIn = isNewCheckIn;
+      if (isNewCheckIn) {
+        state.dailyDates.push(today);
+      }
+      saveState();
+      playSfx('win');
     }
-    saveState();
-    playSfx('win');
 
     const totalDays = state.dailyDates.length;
-    const seenCount = Math.min(state.seenIds.length, DAILY_BANK.length);
+    const seenCount = Math.min(state.seenIds.length, dailyBank.length);
     const praise =
       pct >= 90
-        ? '太厲害喇！簡直係小三創科滿分小博士！'
+        ? t('dailyPraiseHigh')
         : pct >= 70
-          ? '表現非常出色！繼續每日堅持，科技知識越嚟越勁！'
-          : '完成每日 30 題已經好抵讚！去錯題重溫睇下小貼士，下次一定更進一步！';
+          ? t('dailyPraiseMid')
+          : t('dailyPraiseLow');
 
     el.arenaCard.innerHTML = `
       <div style="text-align:center;padding:24px 10px;">
         <div style="font-size:3.6rem">${pct >= 80 ? '🏆' : '🎉'}</div>
-        <h2 style="font-size:1.65rem;margin:8px 0;">📅 每日 30 題科技挑戰 完成！</h2>
+        <h2 style="font-size:1.65rem;margin:8px 0;">${t('dailyCompleteTitle')}</h2>
         <div style="font-size:2.7rem;font-weight:900;color:#2563eb;margin:8px 0;">
-          ${ok} / ${total} <span style="font-size:1.2rem;color:#7c3aed;">（${pct}%）</span>
+          ${ok} / ${total} <span style="font-size:1.2rem;color:#7c3aed;">(${pct}%)</span>
         </div>
         <div class="checkin-celebration">
-          <div>${isNewCheckIn ? '🎊 今日打卡成功！' : '✅ 今日已完成打卡！'}</div>
+          <div>${state.lastIsNewCheckIn ? t('dailyCheckInNew') : t('dailyCheckInDone')}</div>
           <div style="margin-top:4px;font-size:0.95rem;">
-            🔥 累積打卡 ${totalDays} 天 ・ 題庫進度 ${seenCount} / ${DAILY_BANK.length} 題
+            ${t('dailySummaryMeta', totalDays, seenCount, dailyBank.length)}
           </div>
         </div>
-        <p style="color:#475569;margin:14px 0 22px;">${praise}</p>
+        <p style="color:#475569;margin:14px 0 22px;">${escapeHtml(praise)}</p>
         <div class="action-row">
-          <button class="btn-primary" id="doneMapBtn">🗺️ 返回科技探險地圖</button>
-          <button class="btn-secondary" id="replayStageBtn">📅 再做 30 題</button>
-          ${state.wrongIds.length > 0 ? `<button class="btn-secondary" id="goWrongBtn">📕 重溫錯題（${state.wrongIds.length}）</button>` : ''}
+          <button class="btn-primary" id="doneMapBtn">${t('doneBackMapBtn')}</button>
+          <button class="btn-secondary" id="replayStageBtn">${t('dailyReplayBtn')}</button>
+          ${state.wrongIds.length > 0 ? `<button class="btn-secondary" id="goWrongBtn">${t('dailyWrongBtn', state.wrongIds.length)}</button>` : ''}
         </div>
       </div>
     `;
@@ -981,29 +1114,40 @@ function renderStageComplete() {
     return;
   }
 
-  if (state.activeStage) {
+  if (state.activeStage && !isRerender) {
     const prev = state.stageScores[state.activeStage.id] || 0;
     if (ok > prev) state.stageScores[state.activeStage.id] = ok;
     if (ok >= 5 && !state.badges.includes(state.activeStage.id)) {
       state.badges.push(state.activeStage.id);
-      newBadgeMsg = `<div style="margin:12px 0;padding:12px;background:#fef3c7;border-radius:14px;font-weight:900;color:#92400e;">🏅 恭喜解鎖新徽章：【${state.activeStage.badgeName}】！</div>`;
+      state.lastNewBadgeId = state.activeStage.id;
     }
     saveState();
   }
-  playSfx('win');
+  if (!isRerender) playSfx('win');
+
+  if (state.activeStage && state.lastNewBadgeId === state.activeStage.id) {
+    newBadgeMsg = `<div style="margin:12px 0;padding:12px;background:#fef3c7;border-radius:14px;font-weight:900;color:#92400e;">${escapeHtml(t('badgeUnlockedBanner', state.activeStage.badgeName))}</div>`;
+  }
+
+  const heading = state.activeStage
+    ? t('stageCompleteTitle', state.activeStage.title)
+    : t('wrongCompleteTitle');
+  const desc = state.activeStage
+    ? ok >= 5
+      ? t('stageCompletePass')
+      : t('stageCompleteRetry')
+    : t('wrongCompleteDesc');
 
   el.arenaCard.innerHTML = `
     <div style="text-align:center;padding:24px 10px;">
       <div style="font-size:3.5rem">${ok >= 5 ? '🏆' : '🌟'}</div>
-      <h2 style="font-size:1.6rem;margin:8px 0;">${state.activeStage ? state.activeStage.title : '錯題重溫'} 完成！</h2>
+      <h2 style="font-size:1.6rem;margin:8px 0;">${escapeHtml(heading)}</h2>
       <div style="font-size:2.6rem;font-weight:900;color:#2563eb;margin:8px 0;">${ok} / ${total}</div>
       ${newBadgeMsg}
-      <p style="color:#475569;margin-bottom:20px;">
-        ${state.activeStage ? (ok >= 5 ? '你已經掌握晒呢個科技島嶼嘅秘訣！' : '多玩一次或去錯題本重溫，答對 5 題就可以拎徽章！') : '錯題重溫完成！答啱嘅題目已經自動移出錯題本！'}
-      </p>
+      <p style="color:#475569;margin-bottom:20px;">${escapeHtml(desc)}</p>
       <div class="action-row">
-        <button class="btn-primary" id="doneMapBtn">🗺️ 返回科技探險地圖</button>
-        <button class="btn-secondary" id="replayStageBtn">🔄 再玩一次</button>
+        <button class="btn-primary" id="doneMapBtn">${t('doneBackMapBtn')}</button>
+        <button class="btn-secondary" id="replayStageBtn">${t('replayBtn')}</button>
       </div>
     </div>
   `;
@@ -1016,13 +1160,14 @@ function renderStageComplete() {
 }
 
 // ==================== 自由編程沙盒 ====================
-let currentSandboxId = SANDBOX_MAPS[0].id;
+let currentSandboxId = getSandboxMaps()[0].id;
 
 function renderSandbox() {
   clearActiveTimers();
-  el.sandboxMapSelector.innerHTML = SANDBOX_MAPS.map((m) => `
+  const maps = getSandboxMaps();
+  el.sandboxMapSelector.innerHTML = maps.map((m) => `
     <button class="map-pill ${m.id === currentSandboxId ? 'active' : ''}" data-map="${m.id}">
-      ${m.badge} ${m.name}
+      ${m.badge} ${escapeHtml(m.name)}
     </button>
   `).join('');
 
@@ -1034,8 +1179,8 @@ function renderSandbox() {
     });
   });
 
-  const activeMap = SANDBOX_MAPS.find((m) => m.id === currentSandboxId) || SANDBOX_MAPS[0];
-  el.sandboxDesc.textContent = `🎯 任務提示：${activeMap.desc}`;
+  const activeMap = maps.find((m) => m.id === currentSandboxId) || maps[0];
+  el.sandboxDesc.textContent = t('sandboxTaskHint', activeMap.desc);
   mountRobotMaze(el.sandboxArena, activeMap, { isSandbox: true });
 }
 
@@ -1047,8 +1192,15 @@ document.querySelectorAll('.nav-btn[data-view]').forEach((btn) => {
 el.sfxToggleBtn.addEventListener('click', () => {
   const next = !isSfxEnabled();
   setSfxEnabled(next);
-  el.sfxToggleBtn.textContent = next ? '🔊 音效：開' : '🔇 音效：關';
+  el.sfxToggleBtn.textContent = next ? t('sfxOn') : t('sfxOff');
 });
 
+if (el.langToggle) {
+  el.langToggle.querySelectorAll('.lang-opt').forEach((btn) => {
+    btn.addEventListener('click', () => handleLanguageChange(btn.dataset.lang));
+  });
+}
+
+applyStaticTranslations();
 renderHUD();
 renderMap();

@@ -11,25 +11,30 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <h1>💻 小三科技樂園</h1>
-        <p>香港教育局小三科技、編程與資訊素養・邊玩邊學探險島</p>
+        <h1 id="brandTitle">💻 小三科技樂園</h1>
+        <p id="brandSub">香港教育局小三科技、編程與資訊素養・邊玩邊學探險島</p>
       </div>
       <div class="hud-group">
-        <div class="stat-pill">⭐ <span id="starCount">0</span></div>
-        <div class="stat-pill">🔥 連對 <span id="streakCount">0</span></div>
-        <div class="stat-pill">🏅 <span id="badgeCount">0</span>/5</div>
-        <button class="toggle-btn" id="sfxToggleBtn">🔊 音效：開</button>
+        <div class="stat-pill" id="starPill" title="累積星星">⭐ <span id="starCount">0</span></div>
+        <div class="stat-pill" id="streakPill" title="連續答對">🔥 <span id="streakLabel">連對</span> <span id="streakCount">0</span></div>
+        <div class="stat-pill" id="badgePill" title="已解鎖徽章">🏅 <span id="badgeCount">0</span>/5</div>
+        <button class="toggle-btn" id="sfxToggleBtn" type="button">🔊 音效：開</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language switch">
+          <button class="lang-opt active" data-lang="zh" type="button">繁中</button>
+          <span class="lang-sep" aria-hidden="true">|</span>
+          <button class="lang-opt" data-lang="en" type="button">EN</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <nav class="nav-bar" aria-label="主要功能">
-    <button class="nav-btn active" data-view="map">🗺️ 科技探險地圖</button>
-    <button class="nav-btn" data-view="daily">📅 每日 30 題</button>
-    <button class="nav-btn" data-view="sandbox">🤖 自由編程沙盒</button>
-    <button class="nav-btn" data-view="badges">🏅 我的徽章牆</button>
-    <button class="nav-btn" data-view="wrong">
-      📕 錯題重溫 <span class="badge-count" id="wrongBadge">0</span>
+  <nav class="nav-bar" id="mainNav" aria-label="主要功能">
+    <button class="nav-btn active" data-view="map" id="navMapBtn">🗺️ 科技探險地圖</button>
+    <button class="nav-btn" data-view="daily" id="navDailyBtn">📅 每日 30 題</button>
+    <button class="nav-btn" data-view="sandbox" id="navSandboxBtn">🤖 自由編程沙盒</button>
+    <button class="nav-btn" data-view="badges" id="navBadgesBtn">🏅 我的徽章牆</button>
+    <button class="nav-btn" data-view="wrong" id="navWrongBtn">
+      <span id="navWrongText">📕 錯題重溫</span> <span class="badge-count" id="wrongBadge">0</span>
     </button>
   </nav>
 
@@ -37,8 +42,8 @@
     <!-- 1. 科技探險地圖 -->
     <section id="view-map">
       <div class="map-hero">
-        <h2>🚀 選擇科技島嶼開始創科冒險！</h2>
-        <p>5 大互動島嶼（30 關）＋ 150 題每日科技題庫（共 180 題），每關答對 5 題即解鎖專屬徽章！</p>
+        <h2 id="mapHeroTitle">🚀 選擇科技島嶼開始創科冒險！</h2>
+        <p id="mapHeroDesc">5 大互動島嶼（30 關）＋ 150 題每日科技題庫（共 180 題），每關答對 5 題即解鎖專屬徽章！</p>
       </div>
       <div id="dailyBannerMount"></div>
       <div class="stages-grid" id="stagesGrid"></div>
@@ -52,8 +57,8 @@
     <!-- 3. 自由編程沙盒 -->
     <section id="view-sandbox" class="hidden">
       <div class="sandbox-card">
-        <h3>🤖 機械人積木編程遊樂場</h3>
-        <p style="color:#475569;font-size:0.94rem;">
+        <h3 id="sandboxTitle">🤖 機械人積木編程遊樂場</h3>
+        <p id="sandboxSub" style="color:#475569;font-size:0.94rem;">
           揀一張迷宮地圖，自由拼砌 Scratch 風格指令積木，再按「▶️ 執行程式」睇下機械人點樣一步步去拎星星！
         </p>
         <div class="map-selector" id="sandboxMapSelector"></div>
@@ -65,8 +70,8 @@
     <!-- 4. 我的徽章牆 -->
     <section id="view-badges" class="hidden">
       <div class="map-hero">
-        <h2>🏅 我的科技成就徽章牆</h2>
-        <p>完成 5 大科技島嶼，收集晒全部 5 個主題徽章成為「小三創科小博士」！</p>
+        <h2 id="badgesHeroTitle">🏅 我的科技成就徽章牆</h2>
+        <p id="badgesHeroDesc">完成 5 大科技島嶼，收集晒全部 5 個主題徽章成為「小三創科小博士」！</p>
       </div>
       <div class="badges-grid" id="badgesGrid"></div>
     </section>

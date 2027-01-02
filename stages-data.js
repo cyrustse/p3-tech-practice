@@ -1,4 +1,5 @@
-// 香港教育局小三科技、編程與資訊素養：5 大互動探險關卡題庫（30 個混合互動＋圖示挑戰）
+// 香港教育局小三科技、編程與資訊素養：5 大互動探險關卡題庫（30 個混合互動＋圖示挑戰・中英雙語）
+import { getLang } from './i18n.js';
 
 export const STAGES = [
   {
@@ -53,6 +54,59 @@ export const STAGES = [
   }
 ];
 
+export const STAGES_EN = [
+  {
+    id: 'stage1',
+    num: 1,
+    title: 'Block-Coding Maze',
+    subtitle: 'Robot Directions · Block Coding · Debugging',
+    icon: '🤖',
+    badgeName: 'Junior Coder Badge',
+    color: '#2563eb',
+    bg: 'linear-gradient(135deg, #dbeafe, #e0f2fe)'
+  },
+  {
+    id: 'stage2',
+    num: 2,
+    title: 'Sequence & Loops',
+    subtitle: 'Algorithm Ordering · Repeat Loops · Advanced Mazes',
+    icon: '🔁',
+    badgeName: 'Algorithm Master Badge',
+    color: '#7c3aed',
+    bg: 'linear-gradient(135deg, #ede9fe, #e0e7ff)'
+  },
+  {
+    id: 'stage3',
+    num: 3,
+    title: 'Computer Hardware Lab',
+    subtitle: 'Input & Output Devices · Hardware & Software · Computer Care',
+    icon: '🖥️',
+    badgeName: 'Hardware Engineer Badge',
+    color: '#0891b2',
+    bg: 'linear-gradient(135deg, #cffafe, #dcfce7)'
+  },
+  {
+    id: 'stage4',
+    num: 4,
+    title: 'Cyber Safety Detective',
+    subtitle: 'Scam Detection · Strong Passwords · Privacy & Eye Care',
+    icon: '🛡️',
+    badgeName: 'Cyber Detective Badge',
+    color: '#4f46e5',
+    bg: 'linear-gradient(135deg, #e0e7ff, #f3e8ff)'
+  },
+  {
+    id: 'stage5',
+    num: 5,
+    title: 'Smart Living & STEM',
+    subtitle: 'Octopus · QR Codes · AI Assistants · 3D Printing & Eco-Tech',
+    icon: '🚀',
+    badgeName: 'Smart STEM Innovator Badge',
+    color: '#16a34a',
+    bg: 'linear-gradient(135deg, #dcfce7, #ecfccb)'
+  }
+];
+
 export const SANDBOX_MAPS = [
   {
     id: 'sb1',
@@ -91,6 +145,21 @@ export const SANDBOX_MAPS = [
     sampleSolution: ['forward', 'forward', 'left', 'forward', 'right', 'forward', 'left', 'forward', 'forward']
   }
 ];
+
+const SANDBOX_MAPS_EN_META = {
+  sb1: {
+    name: 'Straight Path',
+    desc: 'Try placing 3 "⬆️ Forward" blocks to guide the robot straight to the star!'
+  },
+  sb2: {
+    name: 'L-Shaped Turn',
+    desc: 'Move forward to the junction, then use "⬅️ Turn Left" and head up to the star!'
+  },
+  sb3: {
+    name: 'Obstacle Maze',
+    desc: 'Watch out for the brick walls! Combine Forward, Turn Left, and Turn Right to navigate the maze!'
+  }
+};
 
 export const DIR_ORDER = ['N', 'E', 'S', 'W'];
 export const DIR_DELTA = {
@@ -140,30 +209,37 @@ export function simulateMaze(maze, commands) {
   return { reached, reason: reached ? 'win' : 'incomplete', frames };
 }
 
-// ==================== 內嵌 SVG 科技插圖 ====================
-function svgBlocks() {
+// ==================== 內嵌雙語 SVG 科技插圖 ====================
+function svgBlocks(lang = getLang()) {
+  const l1 = lang === 'en' ? '1. ⬆️ Move forward 2 steps' : '1. ⬆️ 向前行 2 步';
+  const l2 = lang === 'en' ? '2. ➡️ Turn right 90°' : '2. ➡️ 向右轉 90°';
+  const l3 = lang === 'en' ? '3. ⭐ Collect energy star' : '3. ⭐ 收集能量星';
   return `
     <svg viewBox="0 0 280 120" class="tech-svg">
       <rect width="280" height="120" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
-      <rect x="42" y="16" width="196" height="28" rx="8" fill="#2563eb"/>
-      <text x="140" y="35" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">1. ⬆️ 向前行 2 步</text>
-      <rect x="42" y="48" width="196" height="28" rx="8" fill="#7c3aed"/>
-      <text x="140" y="67" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">2. ➡️ 向右轉 90°</text>
-      <rect x="42" y="80" width="196" height="28" rx="8" fill="#0891b2"/>
-      <text x="140" y="99" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">3. ⭐ 收集能量星</text>
+      <rect x="30" y="16" width="220" height="28" rx="8" fill="#2563eb"/>
+      <text x="140" y="35" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">${l1}</text>
+      <rect x="30" y="48" width="220" height="28" rx="8" fill="#7c3aed"/>
+      <text x="140" y="67" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">${l2}</text>
+      <rect x="30" y="80" width="220" height="28" rx="8" fill="#0891b2"/>
+      <text x="140" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">${l3}</text>
     </svg>
   `;
 }
 
-function svgCompass() {
+function svgCompass(lang = getLang()) {
+  const n = lang === 'en' ? 'N (Up)' : '北 (上)';
+  const s = lang === 'en' ? 'S (Down)' : '南 (下)';
+  const w = lang === 'en' ? 'W (Left)' : '西 (左)';
+  const e = lang === 'en' ? 'E (Right)' : '東 (右)';
   return `
     <svg viewBox="0 0 260 125" class="tech-svg">
       <rect width="260" height="125" rx="16" fill="#f0f9ff" stroke="#38bdf8" stroke-width="2"/>
       <circle cx="130" cy="64" r="42" fill="#ffffff" stroke="#2563eb" stroke-width="3"/>
-      <text x="130" y="20" text-anchor="middle" font-size="13" font-weight="900" fill="#2563eb">北 (上)</text>
-      <text x="130" y="119" text-anchor="middle" font-size="13" font-weight="800" fill="#64748b">南 (下)</text>
-      <text x="64" y="69" text-anchor="middle" font-size="13" font-weight="800" fill="#64748b">西 (左)</text>
-      <text x="198" y="69" text-anchor="middle" font-size="13" font-weight="900" fill="#7c3aed">東 (右)</text>
+      <text x="130" y="20" text-anchor="middle" font-size="13" font-weight="900" fill="#2563eb">${n}</text>
+      <text x="130" y="119" text-anchor="middle" font-size="13" font-weight="800" fill="#64748b">${s}</text>
+      <text x="58" y="69" text-anchor="middle" font-size="12" font-weight="800" fill="#64748b">${w}</text>
+      <text x="204" y="69" text-anchor="middle" font-size="12" font-weight="900" fill="#7c3aed">${e}</text>
       <text x="130" y="75" text-anchor="middle" font-size="30">🤖</text>
       <path d="M 130 34 A 30 30 0 0 1 158 58" fill="none" stroke="#06b6d4" stroke-width="4" stroke-linecap="round"/>
       <polygon points="161,62 151,57 161,51" fill="#06b6d4"/>
@@ -171,7 +247,8 @@ function svgCompass() {
   `;
 }
 
-function svgDebug() {
+function svgDebug(lang = getLang()) {
+  const caption = lang === 'en' ? 'Find and fix the bug in the program!' : '搵出程式錯誤並修正！';
   return `
     <svg viewBox="0 0 280 115" class="tech-svg">
       <rect width="280" height="115" rx="16" fill="#fef2f2" stroke="#fca5a5" stroke-width="2"/>
@@ -180,32 +257,34 @@ function svgDebug() {
       <text x="140" y="63" text-anchor="middle" font-size="22" font-weight="900" fill="#2563eb">➡️</text>
       <rect x="172" y="32" width="84" height="50" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="2.5"/>
       <text x="214" y="64" text-anchor="middle" font-size="26">🔍✨</text>
-      <text x="140" y="102" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">搵出程式錯誤並修正！</text>
+      <text x="140" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="#334155">${caption}</text>
     </svg>
   `;
 }
 
-function svgLoop(times, label) {
+function svgLoop(times, label, lang = getLang()) {
+  const heading = lang === 'en' ? `🔁 Repeat ${times} times` : `🔁 重複 ${times} 次`;
   return `
     <svg viewBox="0 0 280 120" class="tech-svg">
       <rect width="280" height="120" rx="16" fill="#f5f3ff" stroke="#a78bfa" stroke-width="2"/>
-      <rect x="34" y="16" width="212" height="88" rx="14" fill="#7c3aed"/>
-      <text x="140" y="42" text-anchor="middle" font-size="15" font-weight="900" fill="#ffffff">🔁 重複 ${times} 次</text>
-      <rect x="54" y="54" width="172" height="36" rx="10" fill="#22d3ee"/>
-      <text x="140" y="77" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${label}</text>
+      <rect x="24" y="16" width="232" height="88" rx="14" fill="#7c3aed"/>
+      <text x="140" y="42" text-anchor="middle" font-size="15" font-weight="900" fill="#ffffff">${heading}</text>
+      <rect x="38" y="54" width="204" height="36" rx="10" fill="#22d3ee"/>
+      <text x="140" y="77" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0f172a">${label}</text>
     </svg>
   `;
 }
 
-function svgCpu() {
+function svgCpu(lang = getLang()) {
+  const sub = lang === 'en' ? 'Computer Brain' : '電腦大腦';
   return `
     <svg viewBox="0 0 260 120" class="tech-svg">
       <rect width="260" height="120" rx="16" fill="#ecfeff" stroke="#22d3ee" stroke-width="2"/>
       ${[85, 105, 125, 145, 165].map((x) => `<line x1="${x}" y1="18" x2="${x}" y2="102" stroke="#0891b2" stroke-width="4" stroke-linecap="round"/>`).join('')}
       ${[38, 58, 78].map((y) => `<line x1="66" y1="${y}" x2="194" y2="${y}" stroke="#0891b2" stroke-width="4" stroke-linecap="round"/>`).join('')}
-      <rect x="82" y="28" width="96" height="64" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+      <rect x="76" y="28" width="108" height="64" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
       <text x="130" y="58" text-anchor="middle" font-size="20" font-weight="900" fill="#38bdf8">CPU</text>
-      <text x="130" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#a3e635">電腦大腦</text>
+      <text x="130" y="79" text-anchor="middle" font-size="11.5" font-weight="700" fill="#a3e635">${sub}</text>
     </svg>
   `;
 }
@@ -221,7 +300,11 @@ function svgTablet() {
   `;
 }
 
-function svgPassword() {
+function svgPassword(lang = getLang()) {
+  const caption =
+    lang === 'en'
+      ? 'Upper/Lower + Numbers + Symbols = Strong'
+      : '大小寫字母 + 數字 + 符號 = 強密碼';
   return `
     <svg viewBox="0 0 280 115" class="tech-svg">
       <rect width="280" height="115" rx="16" fill="#eef2ff" stroke="#818cf8" stroke-width="2"/>
@@ -229,24 +312,30 @@ function svgPassword() {
       <text x="140" y="52" text-anchor="middle" font-size="18" font-weight="900" fill="#1e293b">🔐 K9!mP2#q</text>
       <rect x="44" y="78" width="192" height="12" rx="6" fill="#e2e8f0"/>
       <rect x="44" y="78" width="184" height="12" rx="6" fill="#22c55e"/>
-      <text x="140" y="106" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">大小寫字母 + 數字 + 符號 = 強密碼</text>
+      <text x="140" y="106" text-anchor="middle" font-size="11.5" font-weight="800" fill="#15803d">${caption}</text>
     </svg>
   `;
 }
 
-function svgEyeRest() {
+function svgEyeRest(lang = getLang()) {
+  const mins = lang === 'en' ? '⏰ 20 mins' : '⏰ 20分鐘';
+  const caption =
+    lang === 'en'
+      ? 'Eye Care: Look far away & rest regularly!'
+      : '保護眼睛：定時望遠景休息！';
   return `
     <svg viewBox="0 0 280 115" class="tech-svg">
       <rect width="280" height="115" rx="16" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
-      <text x="64" y="65" text-anchor="middle" font-size="34">💻</text>
-      <text x="136" y="62" text-anchor="middle" font-size="20" font-weight="900" fill="#16a34a">⏰ 20分鐘</text>
-      <text x="216" y="65" text-anchor="middle" font-size="34">🌳👀</text>
-      <text x="140" y="100" text-anchor="middle" font-size="13" font-weight="800" fill="#166534">保護眼睛：定時望遠景休息！</text>
+      <text x="58" y="65" text-anchor="middle" font-size="34">💻</text>
+      <text x="138" y="62" text-anchor="middle" font-size="18" font-weight="900" fill="#16a34a">${mins}</text>
+      <text x="220" y="65" text-anchor="middle" font-size="34">🌳👀</text>
+      <text x="140" y="100" text-anchor="middle" font-size="12" font-weight="800" fill="#166534">${caption}</text>
     </svg>
   `;
 }
 
-function svgQrOctopus() {
+function svgQrOctopus(lang = getLang()) {
+  const badge = lang === 'en' ? 'QR / Tap' : 'QR / 拍卡';
   return `
     <svg viewBox="0 0 280 115" class="tech-svg">
       <rect width="280" height="115" rx="16" fill="#ecfeff" stroke="#22d3ee" stroke-width="2"/>
@@ -258,7 +347,7 @@ function svgQrOctopus() {
       <rect x="84" y="68" width="14" height="14" fill="#0f172a"/>
       <text x="144" y="64" text-anchor="middle" font-size="22" font-weight="900" fill="#0891b2">📲</text>
       <rect x="174" y="28" width="78" height="58" rx="12" fill="#f97316"/>
-      <text x="213" y="63" text-anchor="middle" font-size="15" font-weight="900" fill="#ffffff">QR / 拍卡</text>
+      <text x="213" y="63" text-anchor="middle" font-size="15" font-weight="900" fill="#ffffff">${badge}</text>
     </svg>
   `;
 }
@@ -302,7 +391,7 @@ export const CHALLENGES = [
     stageId: 'stage1',
     type: 'choice',
     topic: '編程基本概念',
-    svg: () => svgBlocks(),
+    svg: () => svgBlocks('zh'),
     prompt: '在電腦科學中，把一連串清楚的指令按次序排列好，讓機械人或電腦自動執行，這叫做什麼？',
     options: ['程式（Program）', '電池（Battery）', '螢幕（Monitor）', '滑鼠墊（Mousepad）'],
     answer: '程式（Program）',
@@ -330,7 +419,7 @@ export const CHALLENGES = [
     stageId: 'stage1',
     type: 'choice',
     topic: '方向與轉向邏輯',
-    svg: () => svgCompass(),
+    svg: () => svgCompass('zh'),
     prompt: '機械人原本面向「北（上方）」，執行一次「➡️ 右轉（90°）」積木後，它會面向哪一個方向？',
     options: ['東（右方）', '西（左方）', '南（下方）', '仍然面向北（上方）'],
     answer: '東（右方）',
@@ -358,7 +447,7 @@ export const CHALLENGES = [
     stageId: 'stage1',
     type: 'choice',
     topic: '除錯概念 (Debugging)',
-    svg: () => svgDebug(),
+    svg: () => svgDebug('zh'),
     prompt: '寫好程式後，機械人不小心撞到牆壁。我們檢查積木、找出錯誤並修改好的過程，叫做什麼？',
     options: ['除錯（Debugging）', '關機（Shutdown）', '影印（Photocopy）', '充電（Charging）'],
     answer: '除錯（Debugging）',
@@ -404,7 +493,7 @@ export const CHALLENGES = [
     stageId: 'stage2',
     type: 'choice',
     topic: '重複迴圈 (Loop)',
-    svg: () => svgLoop(4, '⬆️ 前進 1 步'),
+    svg: () => svgLoop(4, '⬆️ 前進 1 步', 'zh'),
     prompt: '觀察上面的「重複」積木：機械人執行完這組積木後，總共向前行了多少步？',
     options: ['1 步', '2 步', '4 步', '8 步'],
     answer: '4 步',
@@ -448,7 +537,7 @@ export const CHALLENGES = [
     stageId: 'stage2',
     type: 'choice',
     topic: '重複迴圈與幾何',
-    svg: () => svgLoop(4, '⬆️ 畫直線 5cm ＋ ➡️ 右轉 90°'),
+    svg: () => svgLoop(4, '⬆️ 畫直線 5cm ＋ ➡️ 右轉 90°', 'zh'),
     prompt: '畫畫機械人執行「重複 4 次：【向前畫 5 厘米 ＋ 右轉 90 度】」，最後會在紙上畫出什麼圖形？',
     options: ['正方形', '三角形', '圓形', '一條直線'],
     answer: '正方形',
@@ -481,7 +570,7 @@ export const CHALLENGES = [
     stageId: 'stage3',
     type: 'choice',
     topic: '電腦核心零件',
-    svg: () => svgCpu(),
+    svg: () => svgCpu('zh'),
     prompt: '電腦主機入面哪一個零件負責運算同處理指令，就像電腦的「大腦」一樣？',
     options: ['中央處理器（CPU）', '打印機', '滑鼠', '喇叭'],
     answer: '中央處理器（CPU）',
@@ -569,7 +658,7 @@ export const CHALLENGES = [
     stageId: 'stage4',
     type: 'choice',
     topic: '強密碼原則',
-    svg: () => svgPassword(),
+    svg: () => svgPassword('zh'),
     prompt: '以下哪一個密碼最安全、最不容易被別人猜到？',
     options: ['K9!mP2#q', '123456', 'password', '20160101'],
     answer: 'K9!mP2#q',
@@ -598,7 +687,7 @@ export const CHALLENGES = [
     stageId: 'stage4',
     type: 'choice',
     topic: '健康使用電子產品',
-    svg: () => svgEyeRest(),
+    svg: () => svgEyeRest('zh'),
     prompt: '使用電腦或平板電腦每 20 至 30 分鐘後，我們應該怎樣做來保護眼睛？',
     options: ['望向遠處景物休息一會兒', '把螢幕調到最亮並貼近眼睛看', '連續玩足 3 小時不休息', '關掉房間所有燈在漆黑中看螢幕'],
     answer: '望向遠處景物休息一會兒',
@@ -657,7 +746,7 @@ export const CHALLENGES = [
     stageId: 'stage5',
     type: 'choice',
     topic: '香港生活科技・二維碼',
-    svg: () => svgQrOctopus(),
+    svg: () => svgQrOctopus('zh'),
     prompt: '在香港的圖書館、博物館或巴士站，我們常用平板電腦或手機鏡頭掃描黑白方格「二維碼（QR Code）」，它的主要用途是什麼？',
     options: ['快速讀取網址、文字或電子資料', '幫手機電池充電', '把紙張變成金屬', '量度房間的氣溫'],
     answer: '快速讀取網址、文字或電子資料',
@@ -713,3 +802,351 @@ export const CHALLENGES = [
     explanation: '智能回收機結合感應器、二維碼同電子回贈，令環保回收變得好玩又方便，係香港 STEM 智慧生活嘅好例子！'
   }
 ];
+
+const CHALLENGES_EN_MAP = {
+  t1: {
+    topic: 'Interactive Coding Maze · Straight Path',
+    prompt: '🤖 Maze Mission 1: The robot is facing right. Build a block program to move it straight to the star ⭐!',
+    hint: 'Count how many squares are between the robot and the star. You need 3 "⬆️ Forward" blocks!',
+    explanation: 'Well done! Stacking 3 "⬆️ Forward" blocks moves the robot straight to collect the star!'
+  },
+  t2: {
+    topic: 'Basic Coding Concepts',
+    svg: () => svgBlocks('en'),
+    prompt: 'In computer science, what do we call a clear, ordered set of instructions that a robot or computer follows automatically?',
+    options: ['Program', 'Battery', 'Monitor', 'Mousepad'],
+    answer: 'Program',
+    explanation: 'A "Program" is like a recipe for a computer or robot — follow each step in order and it completes the task!'
+  },
+  t3: {
+    topic: 'Interactive Coding Maze · L-Shaped Turn',
+    prompt: '🤖 Maze Mission 2: There is a corner ahead! Combine "⬆️ Forward" and "⬅️ Turn Left" blocks to guide the robot to the star ⭐!',
+    hint: 'Move forward 2 steps to the corner, use "⬅️ Turn Left" to face up, then move forward 2 more steps!',
+    explanation: 'Smart coding! Remember: a turn block only changes the direction the robot faces — you still need "Forward" to move!'
+  },
+  t4: {
+    topic: 'Direction & Turning Logic',
+    svg: () => svgCompass('en'),
+    prompt: 'A robot is facing North (Up). After running one "➡️ Turn Right (90°)" block, which direction will it face?',
+    options: ['East (Right)', 'West (Left)', 'South (Down)', 'Still facing North (Up)'],
+    answer: 'East (Right)',
+    explanation: 'When facing North (Up), turning 90° clockwise to the right makes the robot face East (Right)!'
+  },
+  t5: {
+    topic: 'Interactive Coding Maze · Avoid Obstacles',
+    prompt: '🤖 Maze Mission 3: Watch out for the brick walls 🧱! The robot is facing up — guide it around the obstacles to reach the star ⭐!',
+    hint: 'Try: Forward 1 → Turn Right → Forward 1 → Turn Left → Forward 2 → Turn Right → Forward 1!',
+    explanation: 'Super Junior Coder! Breaking a tricky path into small segments helps you navigate around walls without crashing!'
+  },
+  t6: {
+    topic: 'Debugging',
+    svg: () => svgDebug('en'),
+    prompt: 'After writing a program, the robot accidentally bumps into a wall. What do we call the process of checking the blocks, finding the mistake, and fixing it?',
+    options: ['Debugging', 'Shutting down', 'Photocopying', 'Charging'],
+    answer: 'Debugging',
+    explanation: 'A mistake in code is called a "Bug", and finding and fixing it is called "Debugging" — every engineer does it!'
+  },
+  t7: {
+    topic: 'Interactive Algorithm · Sequence',
+    prompt: '🖨️ Algorithm Ordering: Teach the robot to draw on a computer and print the picture. Tap the 4 steps in order from first to last!',
+    steps: [
+      { id: 's1', label: '⚡ Turn on the computer power' },
+      { id: 's2', label: '🎨 Open the drawing app and draw' },
+      { id: 's3', label: '🖨️ Click the "Print" button' },
+      { id: 's4', label: '📄 Take the printed drawing from the printer' }
+    ],
+    explanation: 'Sequence matters! You must switch on the computer, draw, click Print, and only then collect the paper.'
+  },
+  t8: {
+    topic: 'Interactive Coding Maze · Repeated Path',
+    prompt: '🤖 Maze Mission 4: Notice the pattern — "Forward 2 steps → Turn Right → Forward 2 steps"! Build the blocks to reach the star ⭐!',
+    hint: 'The robot starts facing right: Forward, Forward, Turn Right (face down), Forward, Forward!',
+    explanation: 'Great job! Notice "Forward 2 steps" appears twice — in coding, a "Repeat (Loop)" block makes repeated actions even shorter!'
+  },
+  t9: {
+    topic: 'Repeat Loops',
+    svg: () => svgLoop(4, '⬆️ Move forward 1 step', 'en'),
+    prompt: 'Look at the "Repeat" block above. After running this block, how many steps forward has the robot moved in total?',
+    options: ['1 step', '2 steps', '4 steps', '8 steps'],
+    answer: '4 steps',
+    explanation: '"Repeat 4 times [Move forward 1 step]" runs the action inside 4 times, so the robot moves 4 steps forward!'
+  },
+  t10: {
+    topic: 'Interactive Algorithm · Smart Flower Pot',
+    prompt: '🌱 Algorithm Ordering: A smart flower pot waters plants automatically! Tap the 4 steps in the right logical order!',
+    steps: [
+      { id: 'w1', label: '🔍 Sensor checks soil moisture' },
+      { id: 'w2', label: '❓ Decide if the soil is too dry' },
+      { id: 'w3', label: '💧 Run the water pump for 5 seconds' },
+      { id: 'w4', label: '✅ Stop watering and show "Done"' }
+    ],
+    explanation: 'Logical and clear! Smart devices follow a crisp algorithm: Sense → Decide → Act → Finish!'
+  },
+  t11: {
+    topic: 'Interactive Coding Maze · Zigzag Path',
+    prompt: '🤖 Maze Mission 5 (Challenge): The robot starts at the bottom right facing left. Avoid the walls 🧱 and zigzag to the star ⭐!',
+    hint: 'Forward 1 → Turn Right (Up) → Forward 1 → Turn Left (Left) → Forward 1 → Turn Right (Up) → Forward 2!',
+    explanation: 'Amazing! You steered the robot through consecutive left and right turns like a true Algorithm Master!'
+  },
+  t12: {
+    topic: 'Loops & Geometry',
+    svg: () => svgLoop(4, '⬆️ Draw 5 cm + ➡️ Turn right 90°', 'en'),
+    prompt: 'A drawing robot runs "Repeat 4 times: [Draw 5 cm forward + Turn right 90°]". What shape will it draw on the paper?',
+    options: ['Square', 'Triangle', 'Circle', 'A straight line'],
+    answer: 'Square',
+    explanation: 'A square has 4 equal sides and four 90° right angles, so repeating that pair 4 times draws a perfect square!'
+  },
+  t13: {
+    topic: 'Interactive Sorting · Input & Output Devices',
+    prompt: '🖥️ Hardware Lab: Sort the 6 computer devices below into "⌨️ Input Devices" and "🖥️ Output Devices"!',
+    bins: [
+      { id: 'input', label: '⌨️ Input Devices (send data to computer)' },
+      { id: 'output', label: '🖥️ Output Devices (show/play results to us)' }
+    ],
+    items: [
+      { id: 'kb', label: 'Keyboard', emoji: '⌨️', bin: 'input' },
+      { id: 'screen', label: 'Monitor', emoji: '🖥️', bin: 'output' },
+      { id: 'mouse', label: 'Mouse', emoji: '🖱️', bin: 'input' },
+      { id: 'printer', label: 'Printer', emoji: '🖨️', bin: 'output' },
+      { id: 'mic', label: 'Microphone', emoji: '🎤', bin: 'input' },
+      { id: 'speaker', label: 'Speaker', emoji: '🔊', bin: 'output' }
+    ],
+    explanation: 'Full marks! Keyboards, mice, and microphones input commands and sound; monitors, printers, and speakers output visuals, paper, and audio!'
+  },
+  t14: {
+    topic: 'Core Computer Components',
+    svg: () => svgCpu('en'),
+    prompt: 'Which component inside a computer performs calculations and processes instructions, acting like the computer’s "brain"?',
+    options: ['Central Processing Unit (CPU)', 'Printer', 'Mouse', 'Speaker'],
+    answer: 'Central Processing Unit (CPU)',
+    explanation: 'The Central Processing Unit (CPU) is the computer’s "brain", rapidly calculating and executing program instructions!'
+  },
+  t15: {
+    topic: 'Interactive Sorting · Hardware & Software',
+    prompt: '🔧 Lab Sorting: Sort the 4 items below into "🔧 Computer Hardware (physical parts)" and "💿 Computer Software (programs)"!',
+    bins: [
+      { id: 'hw', label: '🔧 Computer Hardware' },
+      { id: 'sw', label: '💿 Computer Software' }
+    ],
+    items: [
+      { id: 'hw_mouse', label: 'Physical Mouse', emoji: '🖱️', bin: 'hw' },
+      { id: 'sw_scratch', label: 'Scratch Coding App', emoji: '🐱', bin: 'sw' },
+      { id: 'hw_mon', label: 'Computer Monitor', emoji: '🖥️', bin: 'hw' },
+      { id: 'sw_browser', label: 'Web Browser', emoji: '🌐', bin: 'sw' }
+    ],
+    explanation: 'Crystal clear! Hardware refers to physical devices you can touch; software refers to apps and programs running inside!'
+  },
+  t16: {
+    topic: 'Input & Output Combined',
+    svg: () => svgTablet(),
+    prompt: 'A tablet’s touchscreen displays images AND lets you tap with your finger to enter commands. What kind of device is it?',
+    options: ['Both an input and an output device', 'Only an input device', 'Only an output device', 'Not a computer device'],
+    answer: 'Both an input and an output device',
+    explanation: 'A touchscreen does both: displaying the screen is output, and sensing finger taps is input!'
+  },
+  t17: {
+    topic: 'Interactive Sorting · Computer Care Habits',
+    prompt: '🧪 Computer Room Rules: Sort the 4 habits below into "👍 Safe Practice" and "🚫 Unsafe / Wrong Practice"!',
+    bins: [
+      { id: 'good', label: '👍 Safe Practice' },
+      { id: 'bad', label: '🚫 Unsafe / Wrong Practice' }
+    ],
+    items: [
+      { id: 'c_dry', label: 'Dry hands before using the keyboard', emoji: '🧼', bin: 'good' },
+      { id: 'c_water', label: 'Place a full cup of water beside the PC', emoji: '🥤', bin: 'bad' },
+      { id: 'c_save', label: 'Save files before shutting down', emoji: '💾', bin: 'good' },
+      { id: 'c_pull', label: 'Yank the power cord to unplug', emoji: '🔌', bin: 'bad' }
+    ],
+    explanation: 'Well done! Keeping liquids away, handling plugs gently, and saving files keep computers safe and long-lasting!'
+  },
+  t18: {
+    topic: 'Saving Files',
+    prompt: 'After finishing a lovely drawing on the computer, why must you click "Save" before closing the program?',
+    options: [
+      'To store your work on the hard drive or cloud so it is not lost when shutting down',
+      'To make the monitor screen brighter',
+      'To charge the computer mouse',
+      'To make the keyboard play music'
+    ],
+    answer: 'To store your work on the hard drive or cloud so it is not lost when shutting down',
+    explanation: 'Unsaved work only stays in temporary memory (RAM) and disappears when powered off. Clicking "Save" keeps it safely stored!'
+  },
+  t19: {
+    topic: 'Interactive Detective · Safe vs Trap',
+    prompt: '🕵️ Cyber Detective: Sort the 4 online situations below into "✅ Safe" and "🚨 Danger / Trap"!',
+    bins: [
+      { id: 'safe', label: '✅ Safe' },
+      { id: 'danger', label: '🚨 Danger / Trap' }
+    ],
+    items: [
+      { id: 'sc_addr', label: 'A stranger asks for your home address', emoji: '🏠', bin: 'danger' },
+      { id: 'sc_school', label: 'Your teacher’s learning website', emoji: '📚', bin: 'safe' },
+      { id: 'sc_prize', label: 'Prize pop-up asking for your password', emoji: '🎁', bin: 'danger' },
+      { id: 'sc_parent', label: 'Asking a parent to help download an app', emoji: '👨‍👩‍👧', bin: 'safe' }
+    ],
+    explanation: 'Sharp detective work! Strangers asking for addresses and "free prize" links asking for passwords are common traps — never trust or click them!'
+  },
+  t20: {
+    topic: 'Strong Passwords',
+    svg: () => svgPassword('en'),
+    prompt: 'Which of the following passwords is the strongest and hardest for others to guess?',
+    options: ['K9!mP2#q', '123456', 'password', '20160101'],
+    answer: 'K9!mP2#q',
+    explanation: 'A strong password should be at least 8 characters long and mix uppercase letters, lowercase letters, numbers, and symbols — avoid "123456" or birthdays!'
+  },
+  t21: {
+    topic: 'Interactive Detective · Personal Privacy',
+    prompt: '🔒 Privacy Check: When chatting online, which details are "✅ Okay to Share" and which must be "🔒 Kept Private"?',
+    bins: [
+      { id: 'ok', label: '✅ Okay to Share' },
+      { id: 'secret', label: '🔒 Kept Private' }
+    ],
+    items: [
+      { id: 'p_color', label: 'Your favourite colour', emoji: '🎨', bin: 'ok' },
+      { id: 'p_id', label: 'HKID number and school class', emoji: '🆔', bin: 'secret' },
+      { id: 'p_cartoon', label: 'Your favourite cartoon character', emoji: '🐱', bin: 'ok' },
+      { id: 'p_pass', label: 'Home door code and account passwords', emoji: '🔑', bin: 'secret' }
+    ],
+    explanation: 'Spot on! HKID numbers, school classes, addresses, phone numbers, and passwords are private personal data and must never be posted online!'
+  },
+  t22: {
+    topic: 'Healthy Screen Habits',
+    svg: () => svgEyeRest('en'),
+    prompt: 'After using a computer or tablet for 20 to 30 minutes, what should we do to protect our eyes?',
+    options: [
+      'Look at something far away to rest our eyes',
+      'Turn the screen to maximum brightness and sit very close',
+      'Play for 3 hours straight without a break',
+      'Turn off all room lights and stare at the screen in the dark'
+    ],
+    answer: 'Look at something far away to rest our eyes',
+    explanation: 'Remember the "20-20-20" eye-care rule: every 20 minutes, look at something 20 feet (~6 m) away for at least 20 seconds to relax your eyes!'
+  },
+  t23: {
+    topic: 'Interactive Detective · Netiquette',
+    prompt: '💬 Digital Citizenship: Sort the 4 online actions below into "✅ Kind Netizen" and "🚨 Inappropriate / Cyberbullying"!',
+    bins: [
+      { id: 'kind', label: '✅ Kind Netizen' },
+      { id: 'bully', label: '🚨 Inappropriate / Cyberbullying' }
+    ],
+    items: [
+      { id: 'e_praise', label: 'Leave a kind comment praising a classmate’s work', emoji: '💬', bin: 'kind' },
+      { id: 'e_mock', label: 'Post edited photos in a group chat to mock someone', emoji: '😠', bin: 'bully' },
+      { id: 'e_credit', label: 'Ask the creator’s permission before reposting art', emoji: '🙏', bin: 'kind' },
+      { id: 'e_fake', label: 'Forward scary unverified rumours', emoji: '📢', bin: 'bully' }
+    ],
+    explanation: 'Great digital citizenship! Always respect others and copyright online, and never tease classmates or spread fake news!'
+  },
+  t24: {
+    topic: 'Handling Online Risks',
+    prompt: 'If a strange, scary pop-up suddenly appears or a stranger sends you an odd message online, what should you do first?',
+    options: [
+      'Tell a parent or teacher right away, and do not reply or click any link',
+      'Click the link immediately and type in your name and phone number',
+      'Arrange to meet the stranger at a park',
+      'Send your account password to the stranger'
+    ],
+    answer: 'Tell a parent or teacher right away, and do not reply or click any link',
+    explanation: 'Whenever an online message makes you feel uneasy or suspicious, STOP, do not click, and tell a trusted adult immediately!'
+  },
+  t25: {
+    topic: 'Interactive Sorting · Hong Kong Smart Living',
+    prompt: '🏙️ Hong Kong Smart City: Sort the 4 everyday technologies into "📱 Smart Mobility & Payment" and "🏠 Smart Home & Learning"!',
+    bins: [
+      { id: 'city', label: '📱 Smart Mobility & Payment' },
+      { id: 'home', label: '🏠 Smart Home & Learning' }
+    ],
+    items: [
+      { id: 'hk_oct', label: 'Tap Octopus card on the MTR', emoji: '💳', bin: 'city' },
+      { id: 'hk_voice', label: 'Smart voice assistant reporting weather', emoji: '🗣️', bin: 'home' },
+      { id: 'hk_qr', label: 'Scan QR code for bus arrival times', emoji: '📷', bin: 'city' },
+      { id: 'hk_lamp', label: 'Motion-sensing energy-saving lamp', emoji: '🤖', bin: 'home' }
+    ],
+    explanation: 'All correct! Everyday life in Hong Kong is full of smart tech — from tapping Octopus and scanning QR codes to smart home appliances!'
+  },
+  t26: {
+    topic: 'Hong Kong Smart Tech · QR Codes',
+    svg: () => svgQrOctopus('en'),
+    prompt: 'At Hong Kong libraries, museums, or bus stops, we scan black-and-white square "QR Codes" with a camera. What is their main purpose?',
+    options: [
+      'To quickly open a web link, text, or digital information',
+      'To charge a smartphone battery',
+      'To turn paper into metal',
+      'To measure the room temperature'
+    ],
+    answer: 'To quickly open a web link, text, or digital information',
+    explanation: 'A QR Code encodes a website address or information in a square pattern so your camera can open it instantly without typing!'
+  },
+  t27: {
+    topic: 'Artificial Intelligence (AI) Assistants',
+    prompt: 'Which of the following is an everyday example of an Artificial Intelligence (AI) assistant?',
+    options: [
+      'A smart voice assistant that understands speech and answers weather questions',
+      'An ordinary wooden ruler',
+      'A paper notebook',
+      'A traditional wind-up alarm clock'
+    ],
+    answer: 'A smart voice assistant that understands speech and answers weather questions',
+    explanation: 'AI enables computers to understand language, recognise images, and help answer questions — such as smart voice assistants and instant translators!'
+  },
+  t28: {
+    topic: 'Interactive Sorting · Eco-Tech',
+    prompt: '🌍 Green STEM: Sort the 4 items below into "🌿 Eco-Tech Helper" and "⚠️ Energy-Wasting Habit"!',
+    bins: [
+      { id: 'eco', label: '🌿 Eco-Tech Helper' },
+      { id: 'waste', label: '⚠️ Energy-Wasting Habit' }
+    ],
+    items: [
+      { id: 'e_solar', label: 'Solar panels generating electricity', emoji: '☀️', bin: 'eco' },
+      { id: 'e_light', label: 'Leaving lights and computers on when leaving', emoji: '💡', bin: 'waste' },
+      { id: 'e_ev', label: 'Electric buses reducing exhaust fumes', emoji: '⚡', bin: 'eco' },
+      { id: 'e_paper', label: 'Printing lots of drafts single-sided', emoji: '🖨️', bin: 'waste' }
+    ],
+    explanation: 'Eco-friendly choice! Using solar power, electric vehicles, and saving electricity and paper makes our planet greener!'
+  },
+  t29: {
+    topic: 'STEM Maker Tools · 3D Printer',
+    svg: () => svg3dPrinter(),
+    prompt: 'How does a "3D Printer" in a school STEM room turn a 3D computer design into a real physical object?',
+    options: [
+      'By building the object layer by layer from bottom to top',
+      'By folding a sheet of white paper into a ball',
+      'By painting on paper with watercolours',
+      'By blowing plastic bricks together with a hairdryer'
+    ],
+    answer: 'By building the object layer by layer from bottom to top',
+    explanation: 'A 3D printer follows a 3D digital model and deposits eco-friendly filament layer by layer to build a solid object!'
+  },
+  t30: {
+    topic: 'Hong Kong Smart Eco-Tech',
+    prompt: 'Hong Kong has installed "Smart Recycling Machines" (such as plastic bottle reverse vending machines) with Octopus rebates. What is their main benefit?',
+    options: [
+      'Encouraging citizens to sort and recycle waste to protect the environment',
+      'Creating more plastic bottle rubbish',
+      'Stopping Octopus cards from working',
+      'Turning plastic bottles into food'
+    ],
+    answer: 'Encouraging citizens to sort and recycle waste to protect the environment',
+    explanation: 'Smart recycling machines combine sensors, QR codes, and Octopus rebates to make recycling fun and convenient — a great HK STEM example!'
+  }
+};
+
+export function getStages(lang = getLang()) {
+  return lang === 'en' ? STAGES_EN : STAGES;
+}
+
+export function getSandboxMaps(lang = getLang()) {
+  if (lang !== 'en') return SANDBOX_MAPS;
+  return SANDBOX_MAPS.map((m) => ({
+    ...m,
+    ...(SANDBOX_MAPS_EN_META[m.id] || {})
+  }));
+}
+
+export function getChallenges(lang = getLang()) {
+  if (lang !== 'en') return CHALLENGES;
+  return CHALLENGES.map((c) => {
+    const ov = CHALLENGES_EN_MAP[c.id];
+    return ov ? { ...c, ...ov } : c;
+  });
+}
